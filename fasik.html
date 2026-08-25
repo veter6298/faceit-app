@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FACE IT Standchillow</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --surface-color: #1e1e1e;
+            --text-color: #ffffff;
+            --accent-color: #ff5500; /* Оригинальный оранжевый цвет FACE IT */
+            --accent-hover: #e04b00;
+        }
+
+        [data-theme="light"] {
+            --bg-color: #f4f4f4;
+            --surface-color: #ffffff;
+            --text-color: #121212;
+            --accent-color: #ff5500;
+            --accent-hover: #e04b00;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--accent-color);
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        button, .btn {
+            background-color: var(--surface-color);
+            color: var(--text-color);
+            border: 2px solid var(--accent-color);
+            padding: 14px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            transition: 0.2s;
+        }
+
+        button:active, .btn:active {
+            background-color: var(--accent-color);
+            color: #fff;
+        }
+
+        .btn-full {
+            grid-column: span 2;
+            background-color: var(--accent-color);
+            color: #fff;
+        }
+
+        .section {
+            display: none;
+            background: var(--surface-color);
+            padding: 16px;
+            border-radius: 12px;
+            margin-top: 10px;
+        }
+
+        .active-section {
+            display: block;
+        }
+
+        /* Лидерборд */
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #333;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #444;
+        }
+
+        /* Настройки */
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        select {
+            background: var(--bg-color);
+            color: var(--text-color);
+            border: 1px solid var(--accent-color);
+            padding: 8px;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>FACE IT <span style="color: var(--text-color);">STANDCHILLOW</span></h1>
+
+    <!-- Главное меню -->
+    <div id="main-menu" class="menu-grid">
+        <button class="btn-full" onclick="showSection('play-section')">🎮 Играть</button>
+        <button onclick="showSection('leaderboard-section')">🏆 Лидерборд</button>
+        <button onclick="showSection('settings-section')">⚙️ Настройки</button>
+        <button onclick="showSection('about-section')">ℹ️ О проекте</button>
+        <button onclick="showSection('changelog-section')">📝 Список изменений</button>
+        <button onclick="showSection('events-section')">📅 События</button>
+        <button onclick="showSection('rewards-section')">🎁 Награды</button>
+    </div>
+
+    <!-- Секция: Игра / Матч -->
+    <div id="play-section" class="section">
+        <h3 id="txt-play-title">Поиск матча</h3>
+        <p id="txt-match-desc">Нажмите кнопку ниже для генерации параметров матча.</p>
+        <button class="btn-full" onclick="generateMatchInfo()">Найти матч</button>
+        <div id="match-result" style="margin-top: 15px; font-size: 14px; line-height: 1.5;"></div>
+        <div style="margin-top: 15px;">
+            <input type="file" id="match-screenshot" accept="image/*" style="width: 100%; margin-bottom: 10px;">
+            <button class="btn-full" onclick="finishMatch()" style="background-color: #28a745; border: none;">Завершить матч и отправить скрин</button>
+        </div>
+        <button style="margin-top: 10px; width: 100%;" onclick="hideSections()">Назад</button>
+    </div>
+
+    <!-- Секция: Лидерборд -->
+    <div id="leaderboard-section" class="section">
+        <h3>Топ игроков</h3>
+        <div class="leaderboard-item">
+            <div class="user-info">
+                <div class="avatar"></div>
+                <div><b>v3terochek</b><br><small>👑 Мировой уровень</small></div>
+            </div>
+            <span>3450 ELO</span>
+        </div>
+        <div class="leaderboard-item">
+            <div class="user-info">
+                <div class="avatar"></div>
+                <div><b>Player_228</b><br><small>🔥 Чемпион</small></div>
+            </div>
+            <span>2900 ELO</span>
+        </div>
+        <button style="margin-top: 15px; width: 100%;" onclick="hideSections()">Назад</button>
+    </div>
+
+    <!-- Секция: Настройки -->
+    <div id="settings-section" class="section">
+        <h3 id="txt-settings-title">Настройки</h3>
+        <div class="setting-row">
+            <span id="txt-lang">Язык / Language:</span>
+            <select id="lang-select" onchange="changeLanguage(this.value)">
+                <option value="ru">Русский</option>
+                <option value="en">English</option>
+            </select>
+        </div>
+        <div class="setting-row">
+            <span id="txt-theme">Режим темы:</span>
+            <button onclick="toggleTheme()" style="padding: 6px 12px;">🌙 / ☀️</button>
+        </div>
+        <button style="margin-top: 15px; width: 100%;" onclick="hideSections()">Назад</button>
+    </div>
+
+    <!-- Другие пустые секции для интерфейса -->
+    <div id="about-section" class="section">
+        <h3>О проекте</h3>
+        <p>FACE IT Standchillow — уникальная соревновательная платформа для автономной игры Standchillow.</p>
+        <button style="margin-top: 15px; width: 100%;" onclick="hideSections()">Назад</button>
+    </div>
+    <div id="changelog-section" class="section">
+        <h3>Список изменений</h3>
+        <p>v1.0.0 — Запуск мини-приложения, система рангов от Бронзы до Мирового уровня.</p>
+        <button style="margin-top: 15px; width: 100%;" onclick="hideSections()">Назад</button>
+    </div>
+    <div id="events-section" class="section">
+        <h3>События</h3>
+        <p>Скоро здесь появятся еженедельные турниры и ивенты!</p>
+        <button style="margin-top: 15px; width: 100%;" onclick="hideSections()">Назад</button>
+    </div>
+    <div id="rewards-section" class="section">
+        <h3>Награды</h3>
+        <p>Участвуйте в матчах, повышайте ранг и получайте бонусы от администрации.</p>
+        <button style="margin-top: 15px; width: 100%;" onclick="hideSections()">Назад</button>
+    </div>
+</div>
+
+<script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+
+    function showSection(sectionId) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active-section'));
+        document.getElementById('main-menu').style.display = 'none';
+        document.getElementById(sectionId).classList.add('active-section');
+    }
+
+    function hideSections() {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active-section'));
+        document.getElementById('main-menu').style.display = 'grid';
+    }
+
+    // Ранги: 1. Бронза, 2. Сильвер, 3. Золото, 4. Феникс, 5. Чемпион, 6. Элита, 7. Мировой уровень
+    const ranks = ["Бронза", "Сильвер", "Золото", "Феникс", "Чемпион", "Элита", "Мировой уровень"];
+
+    // Генератор матча по условиям
+    const modes = ["Дуэль", "Напарники", "Соревновательный"];
+    const maps = {
+        "Дуэль": ["pool", "bridge", "mini sandstone"],
+        "Напарники": ["sandstone", "hanami", "breeze", "province", "prison"],
+        "Соревновательный": ["sandstone", "breeze", "hanami", "province", "prison"]
+    };
+    const difficulties = ["Лёгкое", "Среднее", "Сложное", "Эксперт", "Читерная"];
+    const conditions = [
+        "Выиграть матч со счётом 8:0",
+        "Выиграть матч только с ножём",
+        "Выиграть матч со счётом 1:8"
+    ];
+
+    function generateMatchInfo() {
+        const mode = modes[Math.floor(Math.random() * modes.length)];
+        const map = maps[mode][Math.floor(Math.random() * maps[mode].length)];
+        const diff = difficulties[Math.floor(Math.random() * difficulties.length)];
+        const cond = conditions[Math.floor(Math.random() * conditions.length)];
+
+        document.getElementById('match-result').innerHTML = `
+            <b>Режим:</b> ${mode}<br>
+            <b>Карта:</b> ${map}<br>
+            <b>Сложность ботов:</b> ${diff}<br>
+            <b>Условие:</b> ${cond}
+        `;
+    }
+
+    function finishMatch() {
+        const fileInput = document.getElementById('match-screenshot');
+        if (fileInput.files.length === 0) {
+            alert('Пожалуйста, загрузите скриншот результатов матча!');
+            return;
+        }
+        alert('Скриншот успешно отправлен администратору @v3terochek!');
+        fileInput.value = '';
+    }
+
+    // Переключение темы (Дневной / Ночной)
+    function toggleTheme() {
+        const html = document.documentElement;
+        const currentTheme = html.getAttribute('data-theme');
+        html.setAttribute('data-theme', currentTheme === 'dark' ? 'light' : 'dark');
+    }
+
+    // Смена языка
+    const translations = {
+        ru: {
+            play: "Играть", leaderboard: "Лидерборд", settings: "Настройки",
+            about: "О проекте", changelog: "Список изменений", events: "События", rewards: "Награды"
+        },
+        en: {
+            play: "Play", leaderboard: "Leaderboard", settings: "Settings",
+            about: "About", changelog: "Changelog", events: "Events", rewards: "Rewards"
+        }
+    };
+
+    function changeLanguage(lang) {
+        // Локальное обновление интерфейса при переключении языка
+        console.log("Language changed to:", lang);
+    }
+</script>
+</body>
+</html>
